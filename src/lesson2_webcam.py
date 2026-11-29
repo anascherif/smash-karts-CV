@@ -1,0 +1,116 @@
+# Lesson 2: draw the 21 hand landmarks and the angle between two wrists.
+# Keys: g = grayscale on/off, q = quit.
+# Run from the smash-karts folder:  .venv\Scripts\python src\lesson2_webcam.py
+import cv2
+import time
+import math
+import mediapipe as mp
+from mediapipe.tasks import python as mp_tasks
+from mediapipe.tasks.python import vision
+
+WRIST = 0
+TIPS = (4, 8, 12, 16, 20)
+BONES = vision.HandLandmarksConnections.HAND_CONNECTIONS
+REAL_HAND = {"Left": "Right", "Right": "Left"}
+
+
+def to_pixels(landmark, width, height):
+    return int(landmark.x * width), int(landmark.y * height)
+
+
+options = vision.HandLandmarkerOptions(
+    base_options=mp_tasks.BaseOptions(model_asset_path="models/hand_landmarker.task"),
+    running_mode=vision.RunningMode.VIDEO,
+    num_hands=2,
+)
+landmarker = vision.HandLandmarker.create_from_options(options)
+cap = cv2.VideoCapture(0)
+if not cap.isOpened():
+    raise SystemExit("Cannot open camera")
+is_gray = False
+start_time = time.perf_counter()
+prev_time = start_time
+timestamp_ms = -1
+try:
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            print("ERROR: empty camera frame.")
+            break
+        frame = cv2.flip(frame, 1)
+        h, w = frame.shape[:2]
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+        now = time.perf_counter()
+        timestamp_ms = max(timestamp_ms + 1, int((now - start_time) * 1000))
+        result = landmarker.detect_for_video(image, timestamp_ms)
+        if is_gray:
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            frame = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+        wrists = []
+        for i, hand in enumerate(result.hand_landmarks):
+            points = [to_pixels(lm, w, h) for lm in hand]
+            wrists.append(points[WRIST])
+            for bone in BONES:
+                cv2.line(
+                    frame, points[bone.start], points[bone.end], (255, 255, 255), 2
+                )
+            for n, point in enumerate(points):
+                color = (0, 255, 0) if n in TIPS else (0, 0, 255)
+                cv2.circle(frame, point, 5, color, -1)
+                cv2.putText(
+                    frame,
+                    str(n),
+                    (point[0] + 6, point[1] - 6),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.4,
+                    (255, 255, 255),
+                    1,
+                )
+            guess = result.handedness[i][0]
+            text = f"{REAL_HAND[guess.category_name]} {guess.score:.2f}"
+            x, y = points[WRIST]
+            cv2.putText(
+                frame,
+                text,
+                (x - 40, y + 30),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                (0, 255, 255),
+                2,
+            )
+        if len(wrists) == 2:
+            p1, p2 = sorted(wrists)
+            cv2.line(frame, p1, p2, (255, 0, 0), 3)
+            angle = math.degrees(math.atan2(p2[1] - p1[1], p2[0] - p1[0]))
+            cv2.putText(
+                frame,
+                f"{angle:.0f} deg",
+                (10, 70),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                1,
+                (255, 0, 0),
+                2,
+            )
+        fps = 1.0 / (now - prev_time) if now != prev_time else 0.0
+        prev_time = now
+        cv2.putText(
+            frame,
+            f"FPS: {fps:.2f}",
+            (10, 30),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            1,
+            (0, 255, 0),
+            2,
+        )
+        cv2.imshow("Hand Landmarker", frame)
+        key = cv2.waitKey(1) & 0xFF
+        if key == ord("g"):
+            is_gray = not is_gray
+        elif key == ord("q"):
+            break
+
+finally:
+    landmarker.close()
+    cap.release()
+    cv2.destroyAllWindows()
