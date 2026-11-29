@@ -63,7 +63,7 @@ tilt holds it all the time.
 | 3 | Fist vs palm: distances, scale invariance, thresholds, hysteresis | the program prints FIST / PALM / ? for each hand |
 | 4 | The wheel: two hands, `atan2`, dead zone, smoothing (EMA) | a live on-screen steering wheel showing LEFT / STRAIGHT / RIGHT |
 | 5 | Face landmarks: MAR from lip points vs the model's `jawOpen` score; calibration | "SHOOT!" appears when you open your mouth |
-| 6 | Talking to the game: key states, press/release on change, safety release, window focus | first real race 🏁 |
+| 6 | Talking to the game: key states, press/release on change, safety release, window focus | first real race |
 | 7 | Smooth steering: tapping the keys (PWM), duty cycle, tuning in the game | the final controller, `lesson7_drive.py` |
 
 ## How each lesson works

@@ -1,6 +1,6 @@
 # Lesson 6: Drive the game
 
-**Goal:** your fists, wheel and mouth press real keys in Smash Karts. First race 🏁
+**Goal:** your fists, wheel and mouth press real keys in Smash Karts: your first race.
 You type the parts; **part 2 is yours to write**.
 
 ## 0. Setup
@@ -184,7 +184,7 @@ To press P again, click the OpenCV window first (it needs the focus).
     keyboard.release_all()           # FIRST: a crash must never leave W held down
 ```
 
-## 5. First race 🏁
+## 5. First race
 
 1. Run it. The status says **KEYS OFF**. Make fists: you see FORWARD, but
    no key is pressed yet.

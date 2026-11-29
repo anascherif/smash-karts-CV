@@ -17,7 +17,7 @@ Invoke-WebRequest "https://storage.googleapis.com/mediapipe-models/hand_landmark
 The `.task` file (~7.8 MB) holds the trained neural networks.
 `pip install mediapipe` gives you the code that *runs* them.
 
-> ⚠️ Most MediaPipe tutorials online use `mp.solutions.hands`. **That API
+> Most MediaPipe tutorials online use `mp.solutions.hands`. **That API
 > no longer exists** in current MediaPipe. If you see `mp.solutions` in a
 > tutorial, it's outdated. We use `mediapipe.tasks`.
 
