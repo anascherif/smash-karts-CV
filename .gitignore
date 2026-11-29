@@ -1,0 +1,7 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# MediaPipe models: downloaded with the commands in lessons/02 and lessons/05
+models/*.task
